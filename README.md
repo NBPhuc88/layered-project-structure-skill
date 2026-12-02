@@ -1,10 +1,21 @@
 # Layered Project Structure
 
-Skill cho Codex để tổ chức tính năng theo ranh giới điểm vào, nghiệp vụ và truy cập dữ liệu. Skill dùng quy ước sẵn có của dự án và có ví dụ cho ASP.NET Core, Spring Boot, NestJS, FastAPI, Laravel, Go, React và Vue.
+Agent Skill để tổ chức tính năng theo ranh giới điểm vào, nghiệp vụ và truy cập dữ liệu. Skill dùng quy ước sẵn có của dự án và có ví dụ cho ASP.NET Core, Spring Boot, NestJS, FastAPI, Laravel, Go, React và Vue.
 
 - [Hướng dẫn chính](skills/layered-project-structure/SKILL.md) mô tả trách nhiệm từng tầng, hợp đồng request/response/DTO và cấu trúc file.
 - [Ví dụ theo framework](skills/layered-project-structure/references/framework-mappings.md) minh họa cùng một thao tác trên nhiều stack.
 - [Hướng dẫn tầng dữ liệu](skills/layered-project-structure/references/data-access.md) bao gồm SQL/ORM, search, phân trang, index, migration, transaction, retry và kiểm chứng trên hệ quản trị đích.
+
+## Để agent đọc trực tiếp
+
+Cho agent quyền đọc bản clone của repo này và dự án đích. Agent có thể tìm điểm vào qua [AGENTS.md](AGENTS.md), hoặc bạn có thể đưa đường dẫn tới `SKILL.md` trực tiếp trong yêu cầu.
+
+```text
+Đọc /duong-dan/layered-project-structure-skill/skills/layered-project-structure/SKILL.md
+và áp dụng cho module đơn hàng trong /duong-dan/repo-du-an.
+```
+
+Với agent có chức năng nạp skill, dùng toàn bộ thư mục `skills/layered-project-structure/` để các liên kết đến tài liệu tham chiếu vẫn hoạt động. Hai mục tiếp theo hướng dẫn cách nạp trong Codex.
 
 ## Cài một lần để dùng trong nhiều repo
 
