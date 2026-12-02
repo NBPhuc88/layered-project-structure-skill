@@ -22,7 +22,8 @@ The entry point calls the public business contract. Business logic calls the pub
 ## Organize contracts and files
 
 - A **request** represents operation input such as a body, query, or command. A **response** represents its public outcome. A **DTO** represents data passed across a boundary, such as a list item. Make these roles clear through repository naming and placement conventions. Keep persistence models separate from public contracts. Map framework-specific binding types to neutral inputs before passing them into business logic.
-- Give each file one primary responsibility. If the repository uses one type per file, match the file name to the type and separate requests, responses, DTOs, interfaces, and implementations accordingly. In module-oriented stacks, group small declarations that serve the same contract or behavior.
+- **One named type per source file.** When adding or reorganizing hand-written code, allow at most one named type declaration per file. This covers classes, interfaces, records, structs, enums, traits, protocols, and named type aliases, including private helpers. Give each request, response, DTO, interface, and implementation its own file. Name the file after its type, using the stack's casing and suffix conventions.
+- Group related types in a feature directory or package. A file may include the imports, methods, and supporting functions for its type. Follow explicit target-project exceptions, such as a shared enum file, and keep existing files outside the requested scope.
 
 ## Verify changes
 
