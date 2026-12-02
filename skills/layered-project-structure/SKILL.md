@@ -1,31 +1,31 @@
 ---
 name: layered-project-structure
-description: Thiết kế hoặc rà soát ứng dụng theo ranh giới điểm vào, nghiệp vụ và truy cập dữ liệu (Controller–Service–Repository). Dùng khi thêm module, tách tầng, chuẩn hóa cấu trúc code hoặc thiết kế query, phân trang, index, migration và transaction cho tầng dữ liệu.
+description: Design or review applications with clear boundaries between entry points, business logic, and data access (Controller–Service–Repository). Use when adding modules, separating layers, standardizing file organization, or designing queries, pagination, indexes, migrations, and transactions.
 ---
 
-# Tổ chức code theo tầng và tính năng
+# Organize code by layer and feature
 
-## Chọn cấu trúc phù hợp với repo
+## Fit the repository
 
-1. Đọc hướng dẫn tại repo và thư mục đích. Lần theo một tính năng tương tự từ điểm vào đến nơi đọc hoặc ghi dữ liệu. Xác định cách repo đặt tên file, đóng gói module, khai báo hợp đồng và gắn các triển khai.
-2. Giữ cấu trúc theo tầng hoặc theo tính năng mà repo đang dùng. Trong dự án mới, chọn cấu trúc theo tính năng khi các file thường thay đổi cùng nhau, hoặc theo tầng khi các tầng đã có module hay package riêng. Với dự án hiện hữu, ưu tiên thay đổi trong tính năng liên quan và giữ kiến trúc đã chọn như CQRS hay hexagonal nếu repo có sẵn.
-3. Áp dụng các vai trò bên dưới vào thành phần tương đương. Với CLI, worker hay consumer, điểm vào là command, job handler hay consumer. Với logic thuần hoặc tính năng không lưu dữ liệu, chỉ tạo thành phần cần dùng. Để ánh xạ vai trò sang cây thư mục của từng stack, xem [ví dụ theo hệ sinh thái](references/framework-mappings.md).
+1. Read the instructions for the repository and target directory. Trace a similar feature from its entry point to its data reads or writes. Identify how the repository names files, groups modules, defines contracts, and wires implementations.
+2. Follow the repository's layer-based or feature-based layout. In a new project, group by feature when files tend to change together, or group by layer when layers have separate modules or packages. In an existing project, keep changes scoped to the relevant feature and preserve established patterns such as CQRS or hexagonal architecture.
+3. Map the responsibilities below onto the project's components. A CLI command, job handler, or consumer can be the entry point. Create only the components the feature needs, including a persistence component only when the feature accesses stored data. See [framework examples](references/framework-mappings.md) when choosing names or paths.
 
-## Ranh giới trách nhiệm
+## Assign responsibilities
 
-- **Điểm vào · Controller, route handler, resolver.** Nhận đầu vào, đọc danh tính đã xác thực, kiểm tra hình dạng dữ liệu, gọi service hoặc use case, rồi chuyển kết quả thành status, response hay exit code. Đóng gói bộ lọc, sắp xếp và phân trang vào một request, schema hoặc đối tượng options theo quy ước của stack. Route ID, metadata xác thực và tín hiệu hủy có thể là tham số riêng. Giữ truy cập dữ liệu và quyết định nghiệp vụ ngoài điểm vào.
-- **Nghiệp vụ · Service, use case, command/query handler.** Điều phối quy trình và tích hợp, xử lý điều kiện nghiệp vụ, xác định phạm vi dữ liệu mà người dùng hoặc tenant được phép thao tác và ánh xạ kết quả ứng dụng. Đặt các bất biến của domain trong thành phần domain khi kiến trúc có tầng này. Gọi hợp đồng truy cập dữ liệu của tính năng. Kiểu HTTP, ORM, SQL và chi tiết phiên kết nối ở lại tầng sở hữu chúng.
-- **Truy cập dữ liệu · Repository, DAO, query adapter.** Sở hữu ORM, SQL, query, projection, sắp xếp, phân trang và ghi dữ liệu. Áp dụng phạm vi đã được nghiệp vụ xác định ngay trong truy vấn khi cần để giữ tính đúng đắn của kết quả và tổng số bản ghi. Trả kết quả đã đọc hoặc mô hình trung lập với công nghệ lưu trữ. Giữ ORM query builder, session và truy vấn trì hoãn trong triển khai. Service xác định thao tác nào cần nguyên tử, còn repository hoặc cơ chế quản lý giao dịch của repo thực thi giao dịch.
+- **Entry point · Controller, route handler, resolver.** Parse inputs, read the authenticated identity, check the input shape, call a service or use case, and translate the result into a response, status code, or exit code. Group filters, sorting, and pagination into one request, schema, or options object. Route identifiers, authentication metadata, and cancellation signals can be separate parameters. Keep data access and business decisions outside the entry point.
+- **Business logic · Service, use case, command or query handler.** Coordinate workflows and integrations, enforce business rules, determine the data scope the caller or tenant is authorized to use, and map application results. Put domain invariants in domain components where the architecture provides them. Access stored data through the feature's data contract. Keep HTTP types, ORM types, SQL, and session details within their respective layers.
+- **Data access · Repository, DAO, query adapter.** Own ORM code, SQL, queries, projections, ordering, pagination, and writes. Apply the effective scope inside the query so results and totals reflect the same authorized data. Return materialized results or storage-neutral models. Keep query builders, sessions, and deferred queries within the implementation. The service defines the atomic operation, and the repository or the project's transaction mechanism executes it.
 
-Điểm vào gọi hợp đồng hoặc API công khai của nghiệp vụ. Nghiệp vụ gọi hợp đồng hoặc API công khai của tầng dữ liệu. Gắn triển khai ở nơi khởi tạo ứng dụng hoặc nơi framework đăng ký dependency. Dùng interface đặt cạnh triển khai khi đó là quy ước của repo, hoặc đặt hợp đồng ở tầng sử dụng nếu kiến trúc dự án yêu cầu. Với ngôn ngữ dùng hàm hoặc structural typing, function signature, type, protocol hoặc trait có thể biểu đạt cùng ranh giới. Dùng thành phần có sẵn nếu nó đã thực hiện đúng vai trò.
+The entry point calls the public business contract. Business logic calls the public data contract. Wire implementations at application startup or through the framework's dependency registration. Put interfaces beside implementations when that matches the repository convention, or place contracts in the consuming layer when the architecture calls for it. A function signature, type, protocol, or trait can express the same boundary. Reuse components that already serve the required role.
 
-## Hợp đồng và file
+## Organize contracts and files
 
-- **Request** biểu diễn dữ liệu đầu vào của một thao tác, gồm body, query hoặc command. **Response** biểu diễn kết quả công khai của thao tác. **DTO** biểu diễn dữ liệu truyền qua ranh giới, chẳng hạn một phần tử trong danh sách. Làm rõ ba vai trò bằng tên hoặc vị trí theo repo. Tách mô hình lưu trữ khỏi hợp đồng công khai. Khi hình dạng của request gắn với cơ chế binding của framework, chuyển sang kiểu đầu vào trung lập trước khi đưa vào nghiệp vụ.
-- Giữ một trách nhiệm chính cho mỗi file. Với stack hoặc repo dùng quy tắc một kiểu mỗi file, đặt tên file khớp kiểu và tách request, response, DTO, interface và implementation theo quy ước hiện hành. Với stack tổ chức theo module, có thể đặt các khai báo nhỏ phục vụ cùng một hợp đồng hoặc hành vi trong cùng file.
+- A **request** represents operation input such as a body, query, or command. A **response** represents its public outcome. A **DTO** represents data passed across a boundary, such as a list item. Make these roles clear through repository naming and placement conventions. Keep persistence models separate from public contracts. Map framework-specific binding types to neutral inputs before passing them into business logic.
+- Give each file one primary responsibility. If the repository uses one type per file, match the file name to the type and separate requests, responses, DTOs, interfaces, and implementations accordingly. In module-oriented stacks, group small declarations that serve the same contract or behavior.
 
-## Kiểm tra thay đổi
+## Verify changes
 
-Lần theo một luồng qua điểm vào thực tế để kiểm tra binding, quyền nghiệp vụ, hợp đồng dữ liệu và kết quả trả về. Với refactor, giữ hành vi bên ngoài trong phạm vi yêu cầu, gồm route, tên trường, mặc định, lỗi và thứ tự kết quả. Kiểm tra đăng ký dependency và chạy các kiểm tra liên quan mà repo cung cấp. Khi thay đổi truy vấn hoặc giao dịch, kiểm tra trên hệ quản trị đích nếu khả dụng và ghi rõ phần nào đã được kiểm chứng.
+Trace a real entry point to verify input binding, business authorization, data contracts, and the returned result. During refactors, preserve external behavior within scope, including routes, field names, defaults, errors, and result order. Verify dependency wiring and run the relevant repository checks.
 
-Khi viết hoặc sửa truy vấn, thiết kế index, đổi phân trang hoặc xử lý giao dịch và ghi đồng thời, dùng [hướng dẫn tầng dữ liệu](references/data-access.md). Chọn phần phù hợp với thay đổi và xác minh trên phiên bản database mà dự án triển khai.
+When changing queries, pagination, indexes, migrations, transactions, or concurrent writes, use the relevant section of the [data access guide](references/data-access.md). Verify behavior on the database engine and version the project deploys when available. Record what was verified.

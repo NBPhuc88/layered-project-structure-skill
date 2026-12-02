@@ -1,11 +1,11 @@
-# Hướng dẫn cho agent
+# Agent instructions
 
-Repo này cung cấp Agent Skill `layered-project-structure`. Điểm vào là [SKILL.md](skills/layered-project-structure/SKILL.md).
+This repository provides the `layered-project-structure` Agent Skill. Start with [SKILL.md](skills/layered-project-structure/SKILL.md).
 
-Khi được yêu cầu áp dụng skill cho một dự án:
+When asked to apply the skill to a project:
 
-1. Đọc `skills/layered-project-structure/SKILL.md` và hướng dẫn của dự án đích. Thực hiện công việc trong dự án đích.
-2. Nếu cần ánh xạ vai trò sang ngôn ngữ hoặc framework của dự án, đọc [ví dụ theo framework](skills/layered-project-structure/references/framework-mappings.md).
-3. Nếu công việc liên quan đến SQL/ORM, tìm kiếm, phân trang, index, migration hoặc transaction, đọc [hướng dẫn tầng dữ liệu](skills/layered-project-structure/references/data-access.md). Chỉ đọc phần liên quan đến yêu cầu.
+1. Read `skills/layered-project-structure/SKILL.md` and the target project's instructions. Perform the requested work in the target project.
+2. If you need to map responsibilities to a language or framework, read the [framework examples](skills/layered-project-structure/references/framework-mappings.md).
+3. For SQL or ORM queries, search, pagination, indexes, migrations, or transactions, read the relevant sections of the [data access guide](skills/layered-project-structure/references/data-access.md).
 
-Khi bảo trì skill, cập nhật hướng dẫn chính và tài liệu tham chiếu trong `skills/layered-project-structure/`.
+When maintaining the skill, update its instructions and references under `skills/layered-project-structure/`.
