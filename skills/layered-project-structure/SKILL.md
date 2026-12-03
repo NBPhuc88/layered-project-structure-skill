@@ -1,6 +1,6 @@
 ---
 name: layered-project-structure
-description: Choose project conventions for layered architecture, frontend pages and components, API contracts and validation, database queries and schema, or transactions and bulk writes. Use when implementing, refactoring, or reviewing one of these areas.
+description: Choose project conventions for layered architecture, frontend pages and components, API contracts and validation, database queries and schema, transactions and bulk writes, or environment configuration and secrets. Use when implementing, refactoring, or reviewing one of these areas.
 ---
 
 # Layered project structure
@@ -16,7 +16,10 @@ Open only the guides that match the requested change. For a task that spans seve
 | Organize frontend features, reuse components, share layouts, show notifications, or load code by route | [Frontend by feature](references/frontend.md) |
 | Change SQL or ORM projections, search, pagination, indexes, migrations, relational schema, soft-delete rules, or stored domain codes | [Queries, schema, and indexes](references/data-access.md) |
 | Set transaction boundaries, handle concurrent writes, or batch insert, update, or delete with parameter binding | [Transactions and bulk writes](references/transactions-and-bulk-writes.md) |
+| Manage credentials, API keys, secrets, connection strings, or `.env` configuration files | [Configuration and secrets](references/configuration-and-secrets.md) |
 | Adapt folder names and layer responsibilities to a specific language or framework | [Framework examples](references/framework-mappings.md) |
+
+**Never hardcode secrets or credentials in code.** Keep API keys, tokens, signing secrets, usernames, passwords, authenticated connection strings, private keys, and other sensitive configuration strictly out of source code and tracked files. Store them in an untracked environment configuration file such as `.env` (as in Laravel) or the runtime environment, with placeholder keys documented in a tracked template such as `.env.example`. See [Configuration and secrets](references/configuration-and-secrets.md).
 
 **Implement locally where feasible.** Reuse existing project code, platform APIs, and framework primitives. Use a third-party plugin only when these options and a maintainable local implementation cannot meet the requirements. Apply the same rule to equivalent add-on packages, embedded widgets, and third-party scripts.
 
