@@ -21,6 +21,8 @@ Open only the guides that match the requested change. For a task that spans seve
 
 **Never hardcode secrets or credentials in code.** Keep API keys, tokens, signing secrets, usernames, passwords, authenticated connection strings, private keys, and other sensitive configuration strictly out of source code and tracked files. Store them in an untracked environment configuration file such as `.env` (as in Laravel) or the runtime environment, with placeholder keys documented in a tracked template such as `.env.example`. See [Configuration and secrets](references/configuration-and-secrets.md).
 
+**Never add fallbacks unless required by business logic.** Do not introduce silent fallback values, default substitutions, or alternate field lookups (such as `name ? name : teacher_name`) to hide missing data, mismatched field names, or errors. Use a fallback only when the domain requirement explicitly defines it (for example, a localized field falling back to a base field such as `address_en ? address_en : (address ?? null)`). Otherwise, read the single canonical field, validate missing values, or fail explicitly.
+
 **Implement locally where feasible.** Reuse existing project code, platform APIs, and framework primitives. Use a third-party plugin only when these options and a maintainable local implementation cannot meet the requirements. Apply the same rule to equivalent add-on packages, embedded widgets, and third-party scripts.
 
 Run the target project's checks for the affected entry point. Verify data behavior on the target database engine and version when available, and record what was verified.
