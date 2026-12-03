@@ -1,0 +1,40 @@
+# Organize frontend code by feature
+
+- **Give each feature its own folder.** Keep feature pages, components, and related frontend code inside that folder, following the repository's names and conventions. When a framework requires a route entry elsewhere, let it delegate to the page in the feature folder.
+- **Separate feature components from shared components.** Put components specific to a feature in its own `components/` folder. Put components used by multiple features in a dedicated shared component folder outside the feature tree. Shared components receive caller-specific data and behavior through their public API and stay independent of individual feature internals.
+- **Use one component for repeated UI with the same role and behavior.** Look for an existing component or design-system primitive first. When the same confirmation dialog, status badge, filter control, or other UI pattern appears in multiple places, extract the common markup and interaction into one component and use it at those call sites.
+- **Build routine UI with the project's own components and platform APIs.** For example, build a disclosure from the project's existing component or native `details` and `summary` elements when they meet the interaction and accessibility requirements.
+- **Make differences explicit.** Use props, events, slots, or composition for meaningful variations. Keep page-specific workflows, data fetching, navigation, and authorization decisions with the caller. When replacing duplicated UI, verify each affected use preserves its states, interactions, and accessibility.
+
+```text
+src/
+├── features/
+│   ├── students/
+│   │   ├── StudentsPage.tsx
+│   │   └── components/
+│   │       └── StudentFilters.tsx
+│   └── classes/
+│       ├── ClassesPage.tsx
+│       └── components/
+│           └── ClassSchedule.tsx
+└── shared/
+    └── components/
+        └── ConfirmDialog.tsx
+```
+
+## Show feedback with in-app notifications
+
+- **Use a shared in-app popup or toast for action feedback.** Reuse the project's notification component or add a shared project-owned component when one is missing. Browser alerts such as `window.alert()` and bare `alert()` are prohibited for application notifications. SAM Digital renders feedback through its shared `Toast` component and app layout.
+- **Show success after the operation succeeds.** For a create action, show a success toast such as “Created successfully” or “Đã tạo thành công” in the UI's language after the backend confirms the result. Use the project's existing notification or flash-message flow so one action produces one notification. Keep field validation messages with their associated inputs.
+
+## Share layouts within route groups
+
+- **Create a reusable layout for pages with a common shell.** Put shared navigation, header, footer, notifications, and providers in the narrowest layout that needs them. Use the app-wide layout for dependencies required by every route. Give distinct route groups, such as public pages and the admin area, their own layouts when they need different shells or dependencies.
+- **Render the active page through the layout's outlet, slot, or children.** Let the router or framework load the matched page through its separate entry point. Keep sibling page modules and page-specific components, providers, CSS, assets, and libraries out of the shared layout's imports. For example, put shared admin navigation in `AdminLayout` and import a chart library from the report page that uses it.
+
+## Load code by page
+
+- **Give each page a separate entry point.** Keep each route in its own page module, even when a feature contains several pages. Use the framework's route-level code splitting, lazy route loading, or separate page entry points so a visit loads the current page and the shared layout and runtime it needs. For client-side routing, register page loaders with dynamic imports where the router supports them. [webpack guide to code splitting](https://webpack.js.org/guides/code-splitting/)
+- **Keep page-specific dependencies with their consumer.** Import components, styles, assets, and libraries from the page or component that uses them. Remove unused imports. Use specific library exports when the package supports them. Keep imports that pull in other routes out of the app entry point, router setup, global styles, and shared modules. Check aggregate exports and eager file discovery for routes that are pulled in indirectly.
+- **Load optional UI when it is used.** Defer large editors, charts, dialogs, or secondary tabs until the user opens them if they are outside the initial view. Keep code required to render the initial view available at page load. Configure route prefetching and asset preloading to respect the page boundary when a route must load only its own dependencies.
+- **Verify the production build.** Inspect the build's entry and chunk dependencies, then open representative routes from each affected layout group directly with a cold cache. Check that the browser fetches the current page's JavaScript, CSS, and assets plus its required layouts and shared runtime. Navigate between pages within a layout, switch to another layout group, and open deferred UI to verify that their dependencies load at those points.

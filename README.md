@@ -2,9 +2,7 @@
 
 An Agent Skill for organizing features along clear entry-point, business-logic, and data-access boundaries. The skill follows your project's existing conventions and includes examples for ASP.NET Core, Spring Boot, NestJS, FastAPI, Laravel, Go, React, and Vue.
 
-- [Main guide](skills/layered-project-structure/SKILL.md) describes each layer's responsibilities, request/response/DTO contracts, and file layout.
-- [Framework examples](skills/layered-project-structure/references/framework-mappings.md) illustrates the same operation across multiple stacks.
-- [Data access guide](skills/layered-project-structure/references/data-access.md) covers SQL/ORM queries, search, pagination, indexes, migrations, transactions, retries, and verification on the target database engine.
+Start with the [task table in SKILL.md](skills/layered-project-structure/SKILL.md). It directs the agent to the guides relevant to the current change.
 
 ## Install the skill into a project
 
@@ -20,8 +18,12 @@ Result in the target project:
 .agents/skills/layered-project-structure/
 ├── SKILL.md
 └── references/
+    ├── api-contracts.md
+    ├── architecture.md
     ├── data-access.md
-    └── framework-mappings.md
+    ├── framework-mappings.md
+    ├── frontend.md
+    └── transactions-and-bulk-writes.md
 ```
 
 Open the target project in Codex and invoke `$layered-project-structure`. To ensure your whole team gets the same version on pull, commit the skill directory in the target repo. To update, pull the latest changes in this skill repo and re-run the install command. If the installed copy in your project differs, the command will report its path so you can review before replacing it. [Codex documentation on where local skills are loaded](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills)
