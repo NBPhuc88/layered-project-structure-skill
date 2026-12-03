@@ -14,7 +14,7 @@ Open only the guides that match the requested change. For a task that spans seve
 | Add a feature, separate Controller, Service, and Repository, organize files, or enforce one type per file | [Architecture and file organization](references/architecture.md) |
 | Shape request and response fields, align frontend and backend naming, or validate forms and return field errors | [API contracts and validation](references/api-contracts.md) |
 | Store access and refresh tokens, configure auth cookies, or handle session refresh across separated API and frontend apps | [Authentication and token storage](references/auth-and-tokens.md) |
-| Organize frontend features, reuse components, share layouts, show notifications, or load code by route | [Frontend by feature](references/frontend.md) |
+| Organize frontend features, optimize UI for mobile, reuse components, share layouts, show notifications, or load code by route | [Frontend by feature](references/frontend.md) |
 | Change SQL or ORM projections, search, pagination, indexes, migrations, relational schema, soft-delete rules, or stored domain codes | [Queries, schema, and indexes](references/data-access.md) |
 | Set transaction boundaries, handle concurrent writes, or batch insert, update, or delete with parameter binding | [Transactions and bulk writes](references/transactions-and-bulk-writes.md) |
 | Manage credentials, API keys, secrets, connection strings, or `.env` configuration files | [Configuration and secrets](references/configuration-and-secrets.md) |

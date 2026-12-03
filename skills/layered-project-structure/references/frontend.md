@@ -22,6 +22,13 @@ src/
         └── ConfirmDialog.tsx
 ```
 
+## Optimize every UI for mobile from the start
+
+- **Build responsive, mobile-ready UI during initial implementation.** Whenever creating or updating a page, form, filter bar, modal, navigation shell, or component, optimize it for narrow mobile viewports (for example `360px`–`430px`) alongside tablet and desktop right away rather than deferring mobile support to a later pass.
+- **Prevent page-level horizontal overflow.** Use fluid layouts, wrapping flex/grid containers, and responsive breakpoints so multi-column forms, headers, filter bars, and action groups stack cleanly on small screens. For wide data tables or dense visualizations, render a mobile card/stacked view or contain horizontal scrolling strictly within the table/chart wrapper.
+- **Design for touch and small screens.** Keep interactive controls comfortably tappable with adequate hit area and spacing (around `44x44px` for primary actions), avoid hover-only triggers for essential functionality, keep modals and drawers scrollable within dynamic mobile viewport height (`dvh`) and safe areas, and use semantic input attributes (`type`, `inputMode`, `autoComplete`) for mobile keyboards.
+- **Verify on mobile and desktop viewports.** Inspect every created or modified UI at a representative mobile width (such as `375px` or `390px`) and on desktop to confirm no horizontal overflow, clipped text, overlapping sticky bars/dialogs, or unreachable actions.
+
 ## Show feedback with in-app notifications
 
 - **Use a shared in-app popup or toast for action feedback.** Reuse the project's notification component or add a shared project-owned component when one is missing. Browser alerts such as `window.alert()` and bare `alert()` are prohibited for application notifications. SAM Digital renders feedback through its shared `Toast` component and app layout.
