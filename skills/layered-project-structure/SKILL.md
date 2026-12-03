@@ -26,4 +26,6 @@ Open only the guides that match the requested change. For a task that spans seve
 
 **Implement locally where feasible.** Reuse existing project code, platform APIs, and framework primitives. Use a third-party plugin only when these options and a maintainable local implementation cannot meet the requirements. Apply the same rule to equivalent add-on packages, embedded widgets, and third-party scripts.
 
+**Remove unused code and dependencies after changes.** When your edit or refactor makes variables, parameters, functions, types, imports, files, or third-party libraries unused, delete them instead of leaving dead or commented-out code behind. Verify across the repository (including dependency registration, routes, dynamic references, and tests) that nothing still uses an item before removing it, and leave unrelated code outside your task scope untouched.
+
 Run the target project's checks for the affected entry point. Verify data behavior on the target database engine and version when available, and record what was verified.

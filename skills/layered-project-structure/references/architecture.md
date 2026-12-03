@@ -23,4 +23,4 @@ The entry point calls the public business contract. Business logic calls the pub
 
 ## Verify changes
 
-Trace a real entry point to verify input binding, business authorization, data contracts, and the returned result. During refactors, preserve external behavior within scope, including routes, field names, defaults, errors, and result order. Verify dependency wiring and run the relevant repository checks.
+Trace a real entry point to verify input binding, business authorization, data contracts, and the returned result. During refactors, preserve external behavior within scope, including routes, field names, defaults, errors, and result order. Remove unused variables, functions, types, imports, and orphaned libraries left behind by the change after confirming no references remain. Verify dependency wiring and run the relevant repository checks.
