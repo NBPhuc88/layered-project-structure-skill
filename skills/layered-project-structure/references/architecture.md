@@ -21,6 +21,7 @@ The entry point calls the public business contract. Business logic calls the pub
 - Group related types in a feature directory or package. A file may include the imports, methods, and supporting functions for its type. Follow explicit target-project exceptions, such as a shared enum file, and keep existing files outside the requested scope.
 - **Do not add unrequested fallbacks across layers.** Never silently substitute another field, default value, or alternate code path when expected data is missing (for example, `name ? name : teacher_name`). Only implement a fallback when the business logic explicitly requires it (such as a localized display fallback like `address_en ? address_en : (address ?? null)`).
 - **Avoid nesting `for`/`if` blocks deeper than 3 levels.** Unless there is no practical alternative, flatten deep loops and branches with guard clauses (`return`/`continue`), dictionary/map indexing instead of nested searches, or extracted helper methods.
+- **Name variables and functions clearly and concisely.** Follow the stack's casing convention (`camelCase`, `PascalCase`, `snake_case`, or `UPPER_SNAKE_CASE` as idiomatic). Use meaningful nouns for variables, `is`/`has`/`can` prefixes for booleans, and verb–noun phrases for functions. Avoid cryptic abbreviations, generic names (`data`, `tmp`, `flag`), and overly long names that repeat the surrounding class or module context; if a function needs a sentence-length name, split its responsibilities.
 
 ## Verify changes
 
