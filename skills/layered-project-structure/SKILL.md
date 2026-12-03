@@ -38,7 +38,38 @@ The entry point calls the public business contract. Business logic calls the pub
 
 - **Validate on the frontend before submitting.** Check the required fields, types, formats, limits, allowed values, and cross-field rules that the client can evaluate. Show actionable errors next to the affected fields. Use the API's canonical field names and apply the same input rules as the backend. Reuse an existing shared schema or contract when the project supports it.
 - **Validate every request on the backend.** Treat the backend as authoritative for all callers. Use request binding or validators for shape, types, and basic constraints. Keep business rules, authorization, and checks that depend on current data in the service or use case. Enforce durable invariants in the database where applicable, such as uniqueness under concurrent writes.
-- **Return errors the frontend can use.** Follow the existing API error contract. Identify fields using their canonical names so the frontend can display server errors on the right form controls. Verify that invalid input is rejected when sent directly to the backend and that the frontend handles server-side failures, including conflicts it could not detect before submission.
+
+### Return all field validation errors together
+
+- **Collect errors for every invalid field in one validation pass.** Evaluate independent checks for the request and skip checks whose prerequisites failed. If four of six fields are invalid, return all four in the same response. If a field fails multiple checks, choose one message using a consistent priority, such as required input before format or range errors. Complete these checks before applying writes.
+- **Use one validation response contract across endpoints.** Map request-binding failures and field-level service errors to the same format. Use `errors` as a map from each canonical field path to exactly one message string, and omit valid fields. For a new API, return HTTP 400 with `message` as the summary and `formErrors` as an array for errors that concern the whole form. When adopting this contract in an existing API, handle compatibility with published responses explicitly.
+- **Use flat field paths for nested data.** For a new API, separate object keys and zero-based array indexes with dots. For example, `employees.1.name` points to the second submitted employee's name, and `employees.1.address.city` points to that employee's city. Preserve the submitted array index even if the backend filters or reorders items. Normalize framework-specific paths such as `Employees[1].Name` to the public format at the API boundary. Keep a published API's existing path format consistent.
+- **Show all reported errors in the frontend.** Map the response to the corresponding controls using the canonical field paths. If rows can be reordered during submission, map the submitted indexes to stable form row keys. Show form-level errors in a summary. Replace stale errors on each submitted response and clear a field's old error when its value is corrected. Verify that a request with multiple invalid fields returns each field error and that all of them appear on the same form.
+
+```json
+{
+  "message": "Validation failed.",
+  "errors": {
+    "fullName": "Enter a full name.",
+    "email": "Enter a valid email address.",
+    "centerId": "Select a center.",
+    "status": "Select a supported status."
+  },
+  "formErrors": []
+}
+```
+
+```json
+{
+  "message": "Validation failed.",
+  "errors": {
+    "department.name": "Enter a department name.",
+    "employees.1.name": "Enter an employee name.",
+    "employees.1.address.city": "Enter a city."
+  },
+  "formErrors": []
+}
+```
 
 ## Organize frontend code by feature
 
@@ -64,12 +95,22 @@ src/
         └── ConfirmDialog.tsx
 ```
 
+### Show feedback with in-app notifications
+
+- **Use a shared in-app popup or toast for action feedback.** Reuse the project's notification component or add a shared project-owned component when one is missing. Browser alerts such as `window.alert()` and bare `alert()` are prohibited for application notifications. SAM Digital renders feedback through its shared `Toast` component and app layout.
+- **Show success after the operation succeeds.** For a create action, show a success toast such as “Created successfully” or “Đã tạo thành công” in the UI's language after the backend confirms the result. Use the project's existing notification or flash-message flow so one action produces one notification. Keep field validation messages with their associated inputs.
+
+### Share layouts within route groups
+
+- **Create a reusable layout for pages with a common shell.** Put shared navigation, header, footer, notifications, and providers in the narrowest layout that needs them. Use the app-wide layout for dependencies required by every route. Give distinct route groups, such as public pages and the admin area, their own layouts when they need different shells or dependencies.
+- **Render the active page through the layout's outlet, slot, or children.** Let the router or framework load the matched page through its separate entry point. Keep sibling page modules and page-specific components, providers, CSS, assets, and libraries out of the shared layout's imports. For example, put shared admin navigation in `AdminLayout` and import a chart library from the report page that uses it.
+
 ### Load code by page
 
 - **Give each page a separate entry point.** Keep each route in its own page module, even when a feature contains several pages. Use the framework's route-level code splitting, lazy route loading, or separate page entry points so a visit loads the current page and the shared layout and runtime it needs. For client-side routing, register page loaders with dynamic imports where the router supports them. [webpack guide to code splitting](https://webpack.js.org/guides/code-splitting/)
 - **Keep page-specific dependencies with their consumer.** Import components, styles, assets, and libraries from the page or component that uses them. Remove unused imports. Use specific library exports when the package supports them. Keep imports that pull in other routes out of the app entry point, router setup, global styles, and shared modules. Check aggregate exports and eager file discovery for routes that are pulled in indirectly.
 - **Load optional UI when it is used.** Defer large editors, charts, dialogs, or secondary tabs until the user opens them if they are outside the initial view. Keep code required to render the initial view available at page load. Configure route prefetching and asset preloading to respect the page boundary when a route must load only its own dependencies.
-- **Verify the production build.** Inspect the build's entry and chunk dependencies, then open representative routes directly with a cold cache. Check that the browser fetches the current page's JavaScript, CSS, and assets plus required shared resources. Navigate to another route and open deferred UI to verify that their dependencies load at those points.
+- **Verify the production build.** Inspect the build's entry and chunk dependencies, then open representative routes from each affected layout group directly with a cold cache. Check that the browser fetches the current page's JavaScript, CSS, and assets plus its required layouts and shared runtime. Navigate between pages within a layout, switch to another layout group, and open deferred UI to verify that their dependencies load at those points.
 
 ## Verify changes
 
