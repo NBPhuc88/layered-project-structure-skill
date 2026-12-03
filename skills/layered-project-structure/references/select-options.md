@@ -5,7 +5,7 @@ Use this guide when building or refactoring dropdowns, comboboxes, and multi-sel
 ## Never preload full catalogs for dropdowns
 
 - **Expose dedicated lightweight `/options` endpoints.** Do not load entire reference tables (such as all users, products, classes, or customers) inside a page's initial payload or form-bootstrap response. Serve dropdown choices from a dedicated scoped endpoint (for example, `GET /api/<resource>/options`) protected by the caller's permissions and tenant/role scope.
-- **Project narrow option DTOs.** Return only the fields the selector needs — such as `id`, `name`, `code`, `status`, `isDeleted`, and any parent/display metadata required by the control — instead of full detail entities.
+- **Project narrow option DTOs.** Return only the fields the selector needs — such as `id`, `name`, `code`, `status`, and any parent/display metadata required by the control — instead of full detail entities.
 
 ## Paginate with a small cap and `hasMore`
 
@@ -15,27 +15,28 @@ Use this guide when building or refactoring dropdowns, comboboxes, and multi-sel
 
 ## Scope options by context (`create`, `edit`, `search`) and hydrate safely
 
-- **Differentiate selectable records by form context:**
-  - **`create`:** Return only active, non-deleted records (`deleted_at IS NULL` and active status where applicable).
-  - **`search` (list filters and historical reports):** Include soft-deleted or inactive records within the caller's authorized scope when users need to filter historical data.
-  - **`edit`:** Keep the paginated `data` list restricted to valid active, non-deleted choices for new assignments, while preserving only the record(s) already saved on the owning entity or row — even if later soft-deleted or deactivated.
-- **Authorize retained values on the server.** In `edit` context, look up `retainedItems` by verifying the caller's authorization on the owning record/row (`recordId`, `savedRowId`, `form`) in the database. Never treat client-supplied `selectedId` or `selectedIds` as proof of an existing relation or a way to bypass active/deleted/scope rules.
-- **Keep hydrated and retained items separate from `data`.** Return `selectedItem`/`selectedItems` (for resolving labels of currently selected IDs not present on page 1, capped to a bounded count such as 50) and `retainedItems` in separate response fields so hydration never shrinks or shifts the 20-item page.
+- **Always exclude soft-deleted items (`deleted_at IS NULL`).** Never return soft-deleted records in any option context (`create`, `edit`, or `search`), including `data`, `selectedItem`/`selectedItems`, and `retainedItems`.
+- **Differentiate non-deleted records by lifecycle status and form context:**
+  - **`create`:** Return only non-deleted, active records.
+  - **`search` (list filters):** Return non-deleted records within the caller's authorized scope (including non-deleted inactive records when users need to filter by lifecycle status).
+  - **`edit`:** Keep the paginated `data` list restricted to non-deleted, active choices for new assignments; if the owning entity or row already references a non-deleted inactive record, return only that saved record in `retainedItems`.
+- **Authorize retained values on the server.** In `edit` context, look up `retainedItems` by verifying the caller's authorization on the owning record/row (`recordId`, `savedRowId`, `form`) in the database while still requiring `deleted_at IS NULL`. Never treat client-supplied `selectedId` or `selectedIds` as proof of an existing relation or a way to bypass active, soft-delete, or scope rules.
+- **Keep hydrated and retained items separate from `data`.** Return `selectedItem`/`selectedItems` (for resolving labels of currently selected non-deleted IDs not present on page 1, capped to a bounded count such as 50) and `retainedItems` in separate response fields so hydration never shrinks or shifts the 20-item page.
 
 ```json
 {
   "data": [
-    { "id": 12, "name": "Alice Nguyen", "code": "TCH-012", "status": 1, "isDeleted": false }
+    { "id": 12, "name": "Alice Nguyen", "code": "TCH-012", "status": 1 }
   ],
   "currentPage": 1,
   "pageSize": 20,
   "hasMore": true,
-  "selectedItem": { "id": 5, "name": "Legacy Teacher", "code": "TCH-005", "status": 2, "isDeleted": true },
+  "selectedItem": { "id": 5, "name": "Inactive Teacher", "code": "TCH-005", "status": 2 },
   "selectedItems": [
-    { "id": 5, "name": "Legacy Teacher", "code": "TCH-005", "status": 2, "isDeleted": true }
+    { "id": 5, "name": "Inactive Teacher", "code": "TCH-005", "status": 2 }
   ],
   "retainedItems": [
-    { "id": 5, "name": "Legacy Teacher", "code": "TCH-005", "status": 2, "isDeleted": true }
+    { "id": 5, "name": "Inactive Teacher", "code": "TCH-005", "status": 2 }
   ]
 }
 ```
@@ -47,10 +48,10 @@ Use this guide when building or refactoring dropdowns, comboboxes, and multi-sel
 - **Debounce search and infinite-scroll cleanly.** Debounce search input (for example `300ms`) before requesting page 1, trigger `page + 1` when scrolling near the bottom while `hasMore` is true and no request is in flight, deduplicate appended items by `id`, and show loading, empty, and retryable error states.
 - **Cancel and discard stale responses.** Abort superseded requests with `AbortController` and guard state updates with a monotonically increasing request ID so slow earlier responses never overwrite newer searches, filter changes, or unmounted components.
 - **Reset on cascading filter changes.** When parent `queryParams` change, clear cached pages/options and reset dependent selections cleanly (unless explicitly configured to retain).
-- **Render retained historical states and support keyboard/mobile use.** Prepend deduplicated `retainedItems` only in `edit` context, mark soft-deleted or inactive items clearly in the label (for example `— Deleted` / `— Inactive`), support `ArrowUp`/`ArrowDown`/`Enter`/`Escape` navigation, auto-flip placement when space below is tight, and keep trigger and option rows touch-friendly on mobile.
+- **Render retained inactive states and support keyboard/mobile use.** Prepend deduplicated `retainedItems` only in `edit` context, mark non-deleted inactive items clearly in the label (for example `— Inactive`), support `ArrowUp`/`ArrowDown`/`Enter`/`Escape` navigation, auto-flip placement when space below is tight, and keep trigger and option rows touch-friendly on mobile.
 
 ## Verify changes
 
 - **No catalog preloading.** Confirm initial page/form loads do not fetch unbounded option lists and that `/options` returns at most `pageSize` (20) items with `hasMore` and no unnecessary `COUNT(*)`.
-- **Context and authorization rules.** Verify `create` excludes deleted/inactive records, `edit` retains only the owning record/row's saved item (and rejects spoofed `selectedId` values for unrelated deleted or out-of-scope records), and `search` respects caller scope.
+- **Soft-delete, context, and authorization rules.** Verify soft-deleted records (`deleted_at IS NOT NULL`) never appear in `create`, `edit`, `search`, `selectedItems`, or `retainedItems`; verify `create` returns only active records, `edit` retains only the owning record/row's saved non-deleted inactive item (and rejects spoofed `selectedId` values for deleted, unrelated, or out-of-scope records), and `search` respects caller scope.
 - **Frontend interaction.** Test the inline option search input (both server-side debounced search and accent-insensitive local filtering), scrolling to load page 2+, rapid typing/filter switching (confirming stale responses are ignored), closed-state label hydration across pagination and return navigation, and cascading parent filter resets.

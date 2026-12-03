@@ -1,6 +1,6 @@
 ---
 name: layered-project-structure
-description: Choose project conventions for layered architecture, frontend pages and components, API contracts and validation, authentication and token storage, database queries and schema, transactions and bulk writes, or environment configuration and secrets. Use when implementing, refactoring, or reviewing one of these areas.
+description: Choose project conventions for layered architecture, frontend pages and components, API contracts and validation, authentication and token storage, searchable select options, streaming CSV exports, database queries and schema, transactions and bulk writes, or environment configuration and secrets. Use when implementing, refactoring, or reviewing one of these areas.
 ---
 
 # Layered project structure
@@ -18,6 +18,7 @@ Open only the guides that match the requested change. For a task that spans seve
 | Load searchable dropdown or select options with an inline search input, infinite scroll, label hydration, and create/edit/search scoping | [Searchable select options](references/select-options.md) |
 | Change SQL or ORM projections, search, pagination (including ID-first pagination), indexes, migrations, relational schema, soft-delete rules, or stored domain codes | [Queries, schema, and indexes](references/data-access.md) |
 | Set transaction boundaries, handle concurrent writes, or batch insert, update, or delete with parameter binding | [Transactions and bulk writes](references/transactions-and-bulk-writes.md) |
+| Export CSV files using cursor/yield streaming, cache-backed progress tracking, and 1-second frontend polling | [Streaming CSV export and progress polling](references/csv-export.md) |
 | Manage credentials, API keys, secrets, connection strings, or `.env` configuration files | [Configuration and secrets](references/configuration-and-secrets.md) |
 | Adapt folder names and layer responsibilities to a specific language or framework | [Framework examples](references/framework-mappings.md) |
 
@@ -26,6 +27,8 @@ Open only the guides that match the requested change. For a task that spans seve
 **Never add fallbacks unless required by business logic.** Do not introduce silent fallback values, default substitutions, or alternate field lookups (such as `name ? name : teacher_name`) to hide missing data, mismatched field names, or errors. Use a fallback only when the domain requirement explicitly defines it (for example, a localized field falling back to a base field such as `address_en ? address_en : (address ?? null)`). Otherwise, read the single canonical field, validate missing values, or fail explicitly.
 
 **Never execute database queries inside loops (avoid N+1).** Do not run per-item SQL or ORM reads, existence checks, counts, or writes inside `for`, `foreach`, `while`, or `map` loops (including hidden lazy-loading triggers). Collect keys first, load related data or aggregates in batches (`IN (...)`, `JOIN`, eager loading, or `GROUP BY`), index results in memory by key, and batch writes outside the loop.
+
+**Exclude soft-deleted records across all features.** Always filter out soft-deleted rows (`deleted_at IS NULL`) in every feature — lists, detail lookups, search, select options, counts, statistics, exports, joins, subqueries, and writes. Never retrieve or mutate soft-deleted records unless a feature is explicitly specified as a dedicated trash, restore, or audit-log workflow.
 
 **Keep control-flow nesting within 3 levels.** Avoid nesting loops and conditionals (`for`, `while`, `if`, `switch`) more than 3 levels deep unless there is no clearer alternative. Flatten deep logic using guard clauses (early `return` or `continue`), lookup maps/sets instead of nested search loops, or small focused helper functions.
 
