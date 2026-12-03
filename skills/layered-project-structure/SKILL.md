@@ -29,4 +29,4 @@ The entry point calls the public business contract. Business logic calls the pub
 
 Trace a real entry point to verify input binding, business authorization, data contracts, and the returned result. During refactors, preserve external behavior within scope, including routes, field names, defaults, errors, and result order. Verify dependency wiring and run the relevant repository checks.
 
-When changing queries, pagination, indexes, migrations, transactions, or bulk writes, use the relevant section of the [data access guide](references/data-access.md). Verify behavior on the database engine and version the project deploys when available. Record what was verified.
+When changing queries, pagination, indexes, migrations, transactions, bulk writes, or soft deletion, use the relevant section of the [data access guide](references/data-access.md). Verify behavior on the database engine and version the project deploys when available. Record what was verified.
