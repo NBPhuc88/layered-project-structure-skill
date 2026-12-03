@@ -20,6 +20,7 @@ Result in the target project:
 └── references/
     ├── api-contracts.md
     ├── architecture.md
+    ├── auth-and-tokens.md
     ├── configuration-and-secrets.md
     ├── data-access.md
     ├── framework-mappings.md
