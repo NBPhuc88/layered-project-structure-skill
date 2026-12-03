@@ -24,6 +24,8 @@ Open only the guides that match the requested change. For a task that spans seve
 
 **Never add fallbacks unless required by business logic.** Do not introduce silent fallback values, default substitutions, or alternate field lookups (such as `name ? name : teacher_name`) to hide missing data, mismatched field names, or errors. Use a fallback only when the domain requirement explicitly defines it (for example, a localized field falling back to a base field such as `address_en ? address_en : (address ?? null)`). Otherwise, read the single canonical field, validate missing values, or fail explicitly.
 
+**Keep control-flow nesting within 3 levels.** Avoid nesting loops and conditionals (`for`, `while`, `if`, `switch`) more than 3 levels deep unless there is no clearer alternative. Flatten deep logic using guard clauses (early `return` or `continue`), lookup maps/sets instead of nested search loops, or small focused helper functions.
+
 **Implement locally where feasible.** Reuse existing project code, platform APIs, and framework primitives. Use a third-party plugin only when these options and a maintainable local implementation cannot meet the requirements. Apply the same rule to equivalent add-on packages, embedded widgets, and third-party scripts.
 
 **Remove unused code and dependencies after changes.** When your edit or refactor makes variables, parameters, functions, types, imports, files, or third-party libraries unused, delete them instead of leaving dead or commented-out code behind. Verify across the repository (including dependency registration, routes, dynamic references, and tests) that nothing still uses an item before removing it, and leave unrelated code outside your task scope untouched.

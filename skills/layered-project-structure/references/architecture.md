@@ -20,6 +20,7 @@ The entry point calls the public business contract. Business logic calls the pub
 - **One named type per source file.** When adding or reorganizing hand-written code, allow at most one named type declaration per file. This covers classes, interfaces, records, structs, enums, traits, protocols, and named type aliases, including private helpers. Give each request, response, DTO, interface, and implementation its own file. Name the file after its type, using the stack's casing and suffix conventions.
 - Group related types in a feature directory or package. A file may include the imports, methods, and supporting functions for its type. Follow explicit target-project exceptions, such as a shared enum file, and keep existing files outside the requested scope.
 - **Do not add unrequested fallbacks across layers.** Never silently substitute another field, default value, or alternate code path when expected data is missing (for example, `name ? name : teacher_name`). Only implement a fallback when the business logic explicitly requires it (such as a localized display fallback like `address_en ? address_en : (address ?? null)`).
+- **Avoid nesting `for`/`if` blocks deeper than 3 levels.** Unless there is no practical alternative, flatten deep loops and branches with guard clauses (`return`/`continue`), dictionary/map indexing instead of nested searches, or extracted helper methods.
 
 ## Verify changes
 
