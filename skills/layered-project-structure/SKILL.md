@@ -1,6 +1,6 @@
 ---
 name: layered-project-structure
-description: Choose project conventions for layered architecture, frontend pages and components, API contracts and validation, authentication and token storage, searchable select options, streaming CSV exports, database queries and schema, transactions and bulk writes, or environment configuration and secrets. Use when implementing, refactoring, or reviewing one of these areas.
+description: Choose project conventions for layered architecture, frontend pages and components, progressive loading for large list pages, API contracts and validation, authentication and token storage, searchable select options, streaming CSV exports, database queries and schema, transactions and bulk writes, or environment configuration and secrets. Use when implementing, refactoring, or reviewing one of these areas.
 ---
 
 # Layered project structure
@@ -15,6 +15,7 @@ Open only the guides that match the requested change. For a task that spans seve
 | Shape request and response fields, align frontend and backend naming, or validate forms and return field errors | [API contracts and validation](references/api-contracts.md) |
 | Store access and refresh tokens, configure auth cookies, or handle session refresh across separated API and frontend apps | [Authentication and token storage](references/auth-and-tokens.md) |
 | Organize frontend features, build dedicated create/edit pages with Back return state, preserve list filters across pages, optimize UI for mobile, reuse components, share layouts, show notifications, or load code by route | [Frontend by feature](references/frontend.md) |
+| Load large paginated lists or tables in small API batches as the user scrolls within the selected page | [Progressive loading for large list pages](references/frontend.md#load-large-list-pages-progressively) |
 | Load searchable dropdown or select options with an inline search input, infinite scroll, label hydration, and create/edit/search scoping | [Searchable select options](references/select-options.md) |
 | Change SQL or ORM projections, search, pagination (including ID-first pagination), indexes, migrations, relational schema, soft-delete rules, or stored domain codes | [Queries, schema, and indexes](references/data-access.md) |
 | Set transaction boundaries, handle concurrent writes, or batch insert, update, or delete with parameter binding | [Transactions and bulk writes](references/transactions-and-bulk-writes.md) |
